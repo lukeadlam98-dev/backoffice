@@ -3,7 +3,7 @@ import Ring from './Ring.jsx'
 
 const WORK = 25 * 60, BREAK = 5 * 60
 
-export default function Timer({ estimateMin, spentMin, pomodoro, onTick, onDone }) {
+export default function Timer({ estimateMin, spentMin, pomodoro, onTick, onDone, render }) {
   const [running, setRunning] = useState(false)
   const [secs, setSecs] = useState(0)
   const [onBreak, setOnBreak] = useState(false)
@@ -31,34 +31,23 @@ export default function Timer({ estimateMin, spentMin, pomodoro, onTick, onDone 
   const leftFrac = estSecs ? leftSecs / estSecs : 1
   const breakDue = pomodoro && !onBreak && sinceBreak >= WORK
 
-  if (onBreak) return (
-    <div className="timer-row">
-      <Ring value={breakLeft / BREAK} colour="var(--pink)" label="Break time left">
-        <div className="timer">{fmt(breakLeft)}</div><span className="small muted">break</span>
+  const ring = onBreak
+    ? <Ring value={breakLeft / BREAK} size={150} stroke={12} colour="var(--pink)" label="Break time left"><div className="timer">{fmt(breakLeft)}</div><span className="small muted">break</span></Ring>
+    : <Ring value={estSecs ? leftFrac : 1} size={150} stroke={12} colour={over ? '#B9A6B3' : 'var(--pink)'} label="Time left on this task">
+        <div className="timer">{estSecs ? (over ? '+' + fmt(usedSecs - estSecs) : fmt(leftSecs)) : fmt(secs)}</div>
+        <span className="small muted">{estSecs ? (over ? 'over, no drama' : `of ${estimateMin} min`) : 'on this'}</span>
       </Ring>
-      <div className="controls">
-        <h3>Stand up, water, look out the window.</h3>
-        {running ? <button onClick={() => setRunning(false)}>Pause</button> : <button className="primary" onClick={() => setRunning(true)}>Resume break</button>}
-        <button className="quiet" onClick={() => { setOnBreak(false); setBreakLeft(BREAK); setSinceBreak(0) }}>Back to work early</button>
-      </div>
-    </div>
-  )
+  const controls = onBreak
+    ? <>{running ? <button onClick={() => setRunning(false)}>Pause</button> : <button className="pink" onClick={() => setRunning(true)}>Resume</button>}
+        <button className="quiet" onClick={() => { setOnBreak(false); setBreakLeft(BREAK); setSinceBreak(0) }}>Back early</button></>
+    : <>{!running
+          ? <button className="pink big" onClick={() => setRunning(true)}>{secs ? 'Keep going' : 'Start'}</button>
+          : <button className="big" onClick={() => setRunning(false)}>Pause</button>}
+        <button className="big" onClick={() => { setRunning(false); onDone(secs / 60); setSecs(0) }}>Done</button></>
+  const breakBox = onBreak
+    ? <div className="break"><strong>Break.</strong> Stand up, water, look out the window.</div>
+    : breakDue ? <div className="break"><strong>25 minutes in.</strong> <button style={{ marginLeft: 8 }} onClick={() => { setOnBreak(true); setRunning(true) }}>Take the break</button></div> : null
 
-  return (
-    <div>
-      <div className="timer-row">
-        <Ring value={estSecs ? leftFrac : 1} colour={over ? 'var(--muted)' : 'var(--done)'} label="Time left on this task">
-          <div className="timer">{estSecs ? (over ? '+' + fmt(usedSecs - estSecs) : fmt(leftSecs)) : fmt(secs)}</div>
-          <span className="small muted">{estSecs ? (over ? 'over the plan, no drama' : `left of ${estimateMin} min`) : 'on this task'}</span>
-        </Ring>
-        <div className="controls">
-          {!running
-            ? <button className="primary big" onClick={() => setRunning(true)}>{secs ? 'Keep going' : 'Start'}</button>
-            : <button className="big" onClick={() => setRunning(false)}>Pause</button>}
-          <button className="big" onClick={() => { setRunning(false); onDone(secs / 60); setSecs(0) }}>Done</button>
-        </div>
-      </div>
-      {breakDue && <div className="break" style={{ marginTop: '0.9rem' }}><strong>25 minutes in.</strong> <button style={{ marginLeft: 8 }} onClick={() => { setOnBreak(true); setRunning(true) }}>Take the break</button></div>}
-    </div>
-  )
+  if (render) return render({ ring, controls, breakBox })
+  return <div className="timer-row">{ring}<div className="controls">{controls}</div>{breakBox}</div>
 }

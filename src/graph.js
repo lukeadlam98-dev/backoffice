@@ -1,6 +1,6 @@
 import { PublicClientApplication } from '@azure/msal-browser'
 
-const SCOPES = ['User.Read', 'Mail.Read', 'Mail.ReadWrite']
+const SCOPES = ['User.Read', 'Mail.Read', 'Mail.ReadWrite', 'Calendars.Read']
 let msal = null
 
 export async function getClient(clientId) {
@@ -69,3 +69,5 @@ export const createFolder = (cid, name) =>
 export const isSignedIn = async (cid) => {
   try { const c = await getClient(cid); return c.getAllAccounts().length > 0 } catch { return false }
 }
+export const calendarView = (cid, start, end) =>
+  graph(cid, `/me/calendarview?startDateTime=${encodeURIComponent(start)}&endDateTime=${encodeURIComponent(end)}&$orderby=start/dateTime&$top=100&$select=id,subject,start,end,isAllDay,webLink`, { headers: { Prefer: 'outlook.timezone="Europe/London"' } })

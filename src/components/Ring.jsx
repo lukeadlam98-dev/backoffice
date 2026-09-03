@@ -1,5 +1,5 @@
 // Circular countdown / progress ring. value 0–1 is how much is left (or done), drawn clockwise.
-export default function Ring({ value, size = 200, stroke = 14, colour = 'var(--done)', track = 'var(--soft)', children, label }) {
+export default function Ring({ value, size = 200, stroke = 14, colour = 'var(--pink)', track = 'var(--soft)', children, label }) {
   const r = (size - stroke) / 2
   const c = 2 * Math.PI * r
   const v = Math.min(1, Math.max(0, value))

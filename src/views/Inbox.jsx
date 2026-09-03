@@ -45,7 +45,7 @@ export default function Inbox({ state, update, go }) {
   if (!signedIn) return (
     <div className="stack"><h1>Inbox</h1>
       <div className="card"><p style={{ marginBottom: '0.8rem' }}>Sign in with the Microsoft account that has the work mailbox. Nothing is stored here except a sign-in token on this device.</p>
-        <button className="primary" onClick={async () => { try { await g.signIn(cid); setSignedIn(true); load() } catch (e) { setError(e.message) } }}>Sign in to Outlook</button>
+        <button className="pink" onClick={async () => { try { await g.signIn(cid); setSignedIn(true); load() } catch (e) { setError(e.message) } }}>Sign in to Outlook</button>
         {error && <p className="small muted" style={{ marginTop: '0.6rem' }}>{error}</p>}</div>
     </div>
   )

@@ -31,11 +31,12 @@ export default function Goals({ state, update }) {
         <button className="quiet" onClick={() => shift(-1)}>‹</button><strong>{q}</strong><button className="quiet" onClick={() => shift(1)}>›</button>
       </div>
 
+      <div className="grid2">
       {state.companies.map((c) => {
         const goals = state.goals.filter((g) => g.companyId === c.id && g.quarter === q)
         return (
           <div key={c.id} className="card">
-            <div className="company-head"><i className="dot" style={{ background: c.colour }} /><h2>{c.name}</h2></div>
+            <div className="row" style={{ marginBottom: '1rem' }}><i className="dot" style={{ background: c.colour, width: 14, height: 14 }} /><h3>{c.name}</h3></div>
             <div className="stack">
               {goals.map((g) => {
                 const linked = state.tasks.filter((t) => t.goalId === g.id)
@@ -50,7 +51,7 @@ export default function Goals({ state, update }) {
                     <div className="row" style={{ marginTop: '0.5rem' }}>
                       {g.taskLinked
                         ? <span className="small muted">Moves as tasks finish ({linked.filter((t) => t.done).length} of {linked.length} done)</span>
-                        : <input type="range" min="0" max="100" step="5" value={g.progress} onChange={(e) => setProgress(g.id, e.target.value)} style={{ maxWidth: 260, padding: 0 }} aria-label="Progress" />}
+                        : <input type="range" min="0" max="100" step="5" value={g.progress} onChange={(e) => setProgress(g.id, e.target.value)} style={{ padding: 0 }} aria-label="Progress" />}
                       <button className="quiet small" onClick={() => toggleLinked(g.id)}>{g.taskLinked ? 'Set by hand instead' : 'Track from tasks'}</button>
                     </div>
                   </div>
@@ -65,6 +66,7 @@ export default function Goals({ state, update }) {
           </div>
         )
       })}
+      </div>
     </div>
   )
 }
