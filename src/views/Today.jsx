@@ -69,8 +69,8 @@ export default function Today({ state, update, go }) {
 
   return (
     <div className="stack">
-      <div className="row" style={{ alignItems: 'center' }}>
-        <div className="grow">
+      <div className="head">
+        <div className="greet">
           <h1>{greeting}, {state.settings.name || 'you'}.</h1>
           <p className="muted">{focus.length === 0 && doneToday.length === 0 ? 'Pick up to three things.' : allDone ? 'All done.' : `${focus.length} to go${plannedMin ? `, about ${plannedMin} min` : ''}.`}</p>
         </div>
@@ -78,15 +78,13 @@ export default function Today({ state, update, go }) {
           <div className="day-ring"><span className="now">{now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span>
             <div className="small muted">{leftMin > 0 ? `${Math.floor(leftMin / 60)}h ${leftMin % 60}m left` : 'day done'}</div></div>
         </Ring>
-      </div>
-
-      <div className="row" style={{ gap: '0.6rem' }}>
+        <div className="pills">
         {owners.length === 1
           ? <span className="pill" style={{ background: owners[0].colour, color: '#fff' }}>{owners[0].name} day</span>
           : <span className="pill">Both companies today</span>}
         {urgent.length > 0 && <span className="pill pink">{urgent.length} due today</span>}
-        <span className="grow" />
         {state.companies.map((c) => <span key={c.id} className="tag"><i className="dot" style={{ background: c.colour }} />{spentBy(c.id)} min</span>)}
+        </div>
       </div>
 
       {!checkin.morning?.mood && (
